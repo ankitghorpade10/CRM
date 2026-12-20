@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkPulse Login</title>
+  <link rel="stylesheet" href="/static/login.css">
+  <link rel="shortcut icon" href="{{ url_for('static', filename='logo.webp') }}" type="image/x-icon">
+  <style>
+    *{
+      margin: 0;
+      padding: 0;
+    }
+    body{
+      background-image: url("https://i.pinimg.com/1200x/05/34/7e/05347ead443b53bd7df31ba4cbb9bb7f.jpg");
+      background-repeat: no-repeat;
+      width: 100%;
+      height: 100vh;
+      background-size: cover;
+    }
+  </style>
+</head>
+<body>
+  <div class="login-card">
+    <div style="height: 100px; width: 100px; margin: auto;" class="logo"><img width="100px" src="{{ url_for('static', filename='logo.webp') }}"
+         alt="WorkPulse Logo"></div>
+    <h2>WorkPulse Login</h2>
+    <p class="subtitle">Manager &amp; Employee Portal</p>
+
+    <div id="msgBox" class="msg-box"></div>
+
+    <form id="loginForm">
+      <label for="role">Role</label>
+      <select id="role" required>
+        <option value="manager">Manager</option>
+        <option value="employee">Employee</option>
+      </select>
+
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="Enter Email" required>
+
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="Enter Password" required>
+
+      <button type="submit">Login</button>
+    </form>
+
+  </div>
+
+  <script src="/static/login.js"></script>
+</body>
+</html>

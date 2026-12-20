@@ -1,0 +1,437 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>WorkPulse — Corporate Work Tracking System</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="shortcut icon" href="{{ url_for('static', filename='logo.webp') }}" type="image/x-icon">
+  <!-- Lucide icons lightweight CDN -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+
+  <!-- Top Navigation Header -->
+  <header class="header">
+    <div class="header-inner">
+      <div class="brand">
+        <div class="brand-icon">  
+          <div style="margin-top: 10px;"><img height="60px" width="60px" src="{{ url_for('static', filename='logo.webp') }}" alt="WorkPulse Logo"></div>
+        </div>
+        <div>
+          <div class="brand-title">
+            <span>WorkPulse</span>
+          </div>
+          <p class="brand-subtitle">Fair Attendance, Task Progress & Ethical Telemetry</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Live Clock -->
+        <div class="clock-badge">
+          <i data-lucide="clock"></i>
+          <span id="liveClock">--:--:--</span>
+        </div>
+
+        <!-- Heartbeat / Idle Simulator -->
+        <div class="heartbeat-container">
+          <div id="heartbeatStatus" class="heartbeat-pill active">
+            <span class="dot"></span>
+            <span id="heartbeatLabel">Heartbeat Active (60s)</span>
+          </div>
+          <button id="toggleIdleBtn" class="btn btn-sm btn-secondary" title="Test ethical idle detection by pausing pings">
+            Simulate Idle
+          </button>
+        </div>
+
+        <!-- Persona Switcher -->
+        <div class="persona-dropdown">
+          <button id="personaDropdownBtn" class="persona-btn">
+            <img id="currentAvatar" src="https://images.unsplash.com/photo-1580489944761-15a19d654956?w=150" alt="Avatar" class="avatar-sm">
+            <div class="persona-info">
+              <span id="currentName" class="persona-name">Loading...</span>
+              <span id="currentTitle" class="persona-title">...</span>
+            </div>
+            <i data-lucide="chevron-down"></i>
+          </button>
+          <div id="personaMenu" class="persona-menu hidden">
+            <div class="persona-menu-header" style="padding:10px 14px; font-weight:700; font-size:0.75rem; text-transform:uppercase; color:#94a3b8; border-bottom:1px solid #e2e8f0;">
+              Switch Active Employee
+            </div>
+            <div id="personaList">
+            </div>
+            <div style="border-top:1px solid #e2e8f0; padding:8px 12px;">
+              <button type="button" onclick="logoutUser()" style="width:100%; padding:8px; background:#fee2e2; color:#dc2626; border:none; border-radius:6px; font-weight:700; font-size:0.8rem; cursor:pointer; display:flex; align-items:center; justify-content:center; gap:6px;">
+                <i data-lucide="log-out" style="width:14px; height:14px;"></i> Logout
+              </button>
+            </div>
+          </div>
+        </div>
+
+        
+      </div>
+    </div>
+
+    <script>
+      function logoutUser() {
+        localStorage.removeItem("workpulse_user_id");
+        localStorage.removeItem("workpulse_user_role");
+        window.location.href = "/logout";
+      }
+    </script>
+
+    <!-- Navigation Tabs -->
+    <div class="nav-tabs">
+      <button class="nav-tab active" data-tab="employee">
+        <i data-lucide="laptop"></i> My Workspace
+      </button>
+      <button class="nav-tab" data-tab="manager">
+        <i data-lucide="users"></i> Team Operations
+      </button>
+      <button class="nav-tab" data-tab="ai">
+        <i data-lucide="sparkles"></i> AI Intelligence
+      </button>
+      <button class="nav-tab" data-tab="reports">
+        <i data-lucide="bar-chart-3"></i> Reports & Audit
+      </button>
+    </div>
+  </header>
+
+  <!-- Main Container -->
+  <main class="main-container">
+
+    <!-- Ethical Trust Banner -->
+    <div class="trust-banner">
+      <div class="trust-content">
+        <div class="trust-icon">
+          <i data-lucide="shield-check"></i>
+        </div>
+        <div>
+          <h4>Employee-Friendly Activity Tracking</h4>
+          <p>
+            WorkPulse tracks status fairly using <strong>active task progress</strong> and a <strong>available, on break.</strong>idle using task updates and automatic check-ins while respecting employee privacy.
+          </p>
+        </div>
+      </div>
+      <div class="trust-status-pills">
+        <span class="status-pill status-working">🟢 Working</span>
+        <span class="status-pill status-available">🔵 Available</span>
+        <span class="status-pill status-break">🟡 On Break</span>
+        <span class="status-pill status-idle">🟠 Idle (10+ min)</span>
+      </div>
+    </div>
+
+    <!-- TAB 1: EMPLOYEE WORKSPACE -->
+    <section id="tab-employee" class="tab-pane active">
+      <!-- Attendance Hero Card -->
+      <div class="card attendance-hero">
+        <div class="attendance-top">
+          <div class="user-profile-header">
+            <img id="empHeroAvatar" src="" class="avatar-lg" alt="Profile">
+            <div>
+              <div class="emp-name-row">
+                <h2 id="empHeroName">User Name</h2>
+                <span id="empHeroDept" class="badge badge-dept">Department</span>
+                <span id="empHeroLate" class="badge badge-danger hidden">Late</span>
+              </div>
+              <p id="empHeroDetails" class="text-muted">Title • Shift: 09:00 - 17:30</p>
+            </div>
+          </div>
+
+          <div class="punch-controls">
+            <button id="punchInBtn" class="btn btn-success hidden">
+              <i data-lucide="log-in"></i> Punch In (Start Shift)
+            </button>
+            <div id="activeSessionControls" class="btn-group hidden">
+              <button id="breakBtn" class="btn btn-warning">
+                <i data-lucide="coffee"></i> Take Break
+              </button>
+              <button id="punchOutBtn" class="btn btn-danger">
+                <i data-lucide="log-out"></i> Punch Out
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="attendance-metrics">
+          <div class="metric-box">
+            <span class="metric-label">Shift Duration</span>
+            <span id="shiftTimer" class="metric-val">00:00:00</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Productive Time</span>
+            <span id="empProductiveHours" class="metric-val text-success">0.0h</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Breaks Taken</span>
+            <span id="empBreakMinutes" class="metric-val text-warning">0 min</span>
+          </div>
+          <div class="metric-box">
+            <span class="metric-label">Punctuality</span>
+            <span id="empPunctuality" class="metric-val">On Time ✓</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Active Task Spotlight -->
+      <div class="card active-task-card">
+        <div class="card-header">
+          <div class="header-title-flex">
+            <div class="pulse-dot"></div>
+            <h3>Active Focus Task</h3>
+          </div>
+          <span id="activeTaskBadge" class="badge badge-success hidden">In Progress</span>
+        </div>
+
+        <div id="activeTaskContent" class="spotlight-content">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+
+      <!-- My Assigned Tasks -->
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>My Assigned Tasks</h3>
+            <p class="text-muted text-sm">Update status to reflect real deliverables</p>
+          </div>
+          <button id="openNewTaskBtn" class="btn btn-sm btn-primary">
+            <i data-lucide="plus"></i> New Task
+          </button>
+        </div>
+
+        <div id="myTasksList" class="tasks-grid">
+          <!-- Populated by app.js -->
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 2: MANAGER OPERATIONS -->
+    <section id="tab-manager" class="tab-pane">
+      <!-- Team KPI Overview -->
+      <div class="kpi-grid">
+        <div class="kpi-card">
+          <span class="kpi-label">Active on Shift</span>
+          <div class="kpi-value" id="kpiActiveCount">0 / 6</div>
+          <span class="kpi-sub" id="kpiWorkingCount">0 working on tasks</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Productive Focus Time</span>
+          <div class="kpi-value" id="kpiProductiveHours">0.0h</div>
+          <span class="kpi-sub">Total team focus today</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">On Break</span>
+          <div class="kpi-value text-warning" id="kpiBreakCount">0</div>
+          <span class="kpi-sub" id="kpiIdleCount">0 currently idle</span>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Blocked Tasks</span>
+          <div class="kpi-value text-danger" id="kpiBlockedCount">0</div>
+          <span class="kpi-sub">Requires assistance</span>
+        </div>
+      </div>
+
+      <!-- Filter Bar -->
+      <div class="card filter-card">
+        <div class="filter-row">
+          <div class="search-box">
+            <i data-lucide="search"></i>
+            <input style="margin-bottom: 10px; height: 30px; width: 200px;" type="text" id="teamSearchInput" placeholder="Search team by name, role...">
+          </div>
+          <button style="margin-bottom: 10px;" id="managerAssignTaskBtn" class="btn btn-primary">
+            <i data-lucide="plus"></i> Assign Task
+          </button>
+        </div>
+
+        <div class="status-filters" id="statusFilterPills">
+          <div class="filter-pill active" data-status="All">All (<span id="countAll">0</span>)</div>
+          <div class="filter-pill" data-status="Working">Working (<span id="countWorking">0</span>)</div>
+          <div class="filter-pill" data-status="Available">Available (<span id="countAvailable">0</span>)</div>
+          <div class="filter-pill" data-status="On Break">On Break (<span id="countBreak">0</span>)</div>
+          <div class="filter-pill" data-status="Idle">Idle (<span id="countIdle">0</span>)</div>
+          <div class="filter-pill" data-status="Offline">Offline (<span id="countOffline">0</span>)</div>
+        </div>
+      </div>
+
+      <!-- Team Grid Cards -->
+      <div id="teamCardsGrid" class="team-cards-grid">
+        <!-- Rendered by app.js -->
+      </div>
+    </section>
+
+    <!-- TAB 3: AI INTELLIGENCE -->
+    <section id="tab-ai" class="tab-pane">
+      <div class="card ai-card">
+        <div class="card-header">
+          <div>
+            <div class="brand-title">
+              <h3>Gemini Operations Intelligence</h3>
+              <span class="badge badge-accent">Gemini 3.8 Flash</span>
+            </div>
+            <p class="text-muted text-sm">Executive daily summaries, predictive delivery risk flags, and pattern detection</p>
+          </div>
+          <button id="generateAiReportBtn" class="btn btn-primary">
+            <i data-lucide="sparkles"></i> Generate Fresh AI Report
+          </button>
+        </div>
+
+        <div id="aiSummaryOutput" class="ai-output-container">
+          <div class="loading-placeholder">
+            <p>Click "Generate Fresh AI Report" to synthesize team velocity and event logs...</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- TAB 4: REPORTS & AUDIT -->
+    <section id="tab-reports" class="tab-pane">
+      <div class="card">
+        <div class="card-header">
+          <div>
+            <h3>Corporate Workforce Ledger & Audit</h3>
+            <p class="text-muted text-sm">Daily shift logs, break records, and verified productive hours</p>
+          </div>
+          <div class="btn-group">
+            <a href="/api/export/csv" class="btn btn-secondary" download>
+              <i data-lucide="download"></i> Export Excel (CSV)
+            </a>
+            <button onclick="window.print()" class="btn btn-primary">
+              <i data-lucide="printer"></i> Print / PDF
+            </button>
+          </div>
+        </div>
+
+        <div class="table-container">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Employee</th>
+                <th>Role</th>
+                <th>Status</th>
+                <th>Shift Hours</th>
+                <th>Productive Time</th>
+                <th>Break Time</th>
+                <th>Idle Time</th>
+                <th>Active Task</th>
+              </tr>
+            </thead>
+            <tbody id="reportsTableBody">
+              <!-- Populated by app.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Task Modal (Assign / New Task) -->
+  <div id="taskModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="taskModalHeading">Create Corporate Task</h3>
+        <button id="closeTaskModalBtn" class="modal-close">&times;</button>
+      </div>
+      <form id="createTaskForm">
+        <div class="form-group">
+          <label>Task Title *</label>
+          <input type="text" id="taskTitle" required placeholder="e.g. Migrate OAuth token service to Redis cluster">
+        </div>
+        <div class="form-group">
+          <label>Description</label>
+          <textarea id="taskDesc" rows="3" placeholder="Key goals, criteria, and documentation links..."></textarea>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Assignee *</label>
+            <select id="taskAssignee" required></select>
+          </div>
+          <div class="form-group">
+            <label>Priority</label>
+            <select id="taskPriority">
+              <option value="Low">Low</option>
+              <option value="Medium" selected>Medium</option>
+              <option value="High">High</option>
+              <option value="Critical">Critical</option>
+            </select>
+          </div>
+        </div>
+        <div class="form-row">
+          <div class="form-group">
+            <label>Estimated Effort (Hours)</label>
+            <input type="number" id="taskEstHours" step="0.5" min="0.5" value="4.0">
+          </div>
+          <div class="form-group">
+            <label>Deadline (Target)</label>
+            <input type="datetime-local" id="taskDeadline">
+          </div>
+        </div>
+        <div class="modal-actions">
+          <button type="button" id="cancelTaskBtn" class="btn btn-secondary">Cancel</button>
+          <button type="submit" class="btn btn-primary" id="saveTaskSubmitBtn">Assign & Save Task</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Break Selection Modal -->
+  <div id="breakModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Select Break Type</h3>
+        <button id="closeBreakModalBtn" class="modal-close">&times;</button>
+      </div>
+      <p class="text-muted text-sm" style="margin-bottom: 16px;">
+        Choose your break category. Your status will update to <strong>On Break</strong> and track elapsed rest time.
+      </p>
+      <div class="form-group">
+        <label>Break Category</label>
+        <select id="selectedBreakType" style="padding:10px; font-size:0.95rem;">
+          <option value="Coffee Break">☕ Coffee Break (15 mins)</option>
+          <option value="Lunch">🍱 Lunch Break (45 mins)</option>
+          <option value="Bio Break">🚶 Bio Break (10 mins)</option>
+          <option value="Personal">👤 Personal / Rest</option>
+          <option value="Other">⏱️ Other</option>
+        </select>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelBreakBtn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirmStartBreakBtn" class="btn btn-warning">
+          <i data-lucide="coffee"></i> Start Break
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report Blocker Modal -->
+  <div id="blockerModal" class="modal-overlay hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 class="text-danger">Report Task Blocker</h3>
+        <button id="closeBlockerModalBtn" class="modal-close">&times;</button>
+      </div>
+      <p class="text-muted text-sm" style="margin-bottom: 12px;">
+        Explain why this task cannot proceed. Managers and AI alerts will be notified immediately.
+      </p>
+      <input type="hidden" id="blockerTaskId">
+      <div class="form-group">
+        <label>Task</label>
+        <div id="blockerTaskTitleDisplay" style="font-weight:700; font-size:0.9rem; padding:8px 0;"></div>
+      </div>
+      <div class="form-group">
+        <label>Blocker Reason *</label>
+        <textarea id="blockerReasonInput" rows="3" required placeholder="e.g. Awaiting AWS IAM security group approval from SecOps team..."></textarea>
+      </div>
+      <div class="modal-actions">
+        <button type="button" id="cancelBlockerBtn" class="btn btn-secondary">Cancel</button>
+        <button type="button" id="confirmBlockerBtn" class="btn btn-danger">
+          <i data-lucide="alert-triangle"></i> Escalate Blocker
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
